@@ -170,8 +170,20 @@ An agreement score for ordered classes. Large mistakes (none → severe) are pen
 Missing a stressed crop costs the most, because the farmer does not act in time. The drought class is also the smaller class (72 of 240 images), so accuracy alone would hide misses.
 
 **45. What were your results?** (from `reports/metrics/`, held-out test sets)
-- Stage 1 (1,570 test images): EfficientNet-B0 macro F1 0.989. It let through 0.5% of non-farm photos and rejected 1.6% of farm photos. MobileNetV3 scored 0.997; ResNet50 0.992.
-- Whole pipeline on unseen test photos: 40 of 40 non-farm photos rejected; 14 of 16 drought photos flagged as drought; 23 of 24 watered plants called no stress.
+- Stage 1 (1,570 test images): EfficientNet-B0 macro F1 0.991. It let through 0.4% of non-farm photos and rejected 1.3% of farm photos. MobileNetV3 scored 0.997; ResNet50 0.994.
+- Stage 2 (40 test images): EfficientNet-B0 macro F1 1.000 (no errors). MobileNetV3 and ResNet50 0.974 (1 error each).
+- Whole pipeline on unseen test photos: 40 of 40 non-farm photos rejected; 16 of 16 drought plants flagged; 24 of 24 watered plants called no stress.
+- These are version 2 models. Version 1 Stage 2 scored 0.921 because it underfit (see 45d).
+
+**45d. Did your model overfit or underfit? How did you measure it?**
+We scored each model on its own training set, the validation set and the test set, and plotted train and validation loss per epoch (`src/fit_report.py`).
+- Version 1, Stage 1: train F1 1.000 vs test 0.989, and validation loss 6× the training loss: mild overfitting (memorising).
+- Version 1, Stage 2: train F1 0.889, lower than validation 0.956: underfitting. Early stopping ended training at epoch 3 because scores on the small validation set tied.
+- Fixes in version 2: label smoothing 0.1, retraining only the top layers, stronger weight decay, top-down flips and rotations for Stage 2, and breaking early-stopping ties by validation loss.
+- Result: Stage 1 train/val loss ratio went from 6× to 1.1×; Stage 2 trained to epoch 26 and reached test F1 1.000.
+
+**45e. Then is the model perfect?**
+No. 1.000 on 40 test images of one crop in one lab setting is not proof of real-world accuracy. On real drought field photos the app says "uncertain" or rejects them. That is a data limitation, not a fitting problem: the fix is labelled field photos.
 
 **45c. Why did you add PlantStress images to the Stage 1 farm class?**
 At first the filter rejected the drought photos (indoor plant boxes), because no farm training image looked like that. The two stages must agree on what counts as agricultural. We added the PlantStress images to the farm class, keeping each image in the same train/val/test split as in Stage 2 so nothing leaked.
