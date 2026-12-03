@@ -4,7 +4,7 @@ A two-stage deep-learning system. It takes an RGB photo (phone or drone), checks
 
 Full design: [`agricultural_drought_image_classification_blueprint.md`](agricultural_drought_image_classification_blueprint.md).
 Viva preparation: [`docs/viva_questions.md`](docs/viva_questions.md).
-Install, run and retrain: [`docs/SETUP.md`](docs/SETUP.md).
+Install, run, retrain and deploy: [`docs/SETUP.md`](docs/SETUP.md).
 
 ## How it works
 

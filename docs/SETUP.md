@@ -107,10 +107,27 @@ To train locally instead (slow without an NVIDIA GPU):
 .venv\Scripts\python -m src.train --stage stage1 --arch efficientnet_b0
 ```
 
-## 7. Deploy to Hugging Face Spaces (free, public)
+## 7. Deploy to Streamlit Community Cloud (free, public)
 
-The app runs as a public Hugging Face Space on free CPU hardware (2 vCPU, 16 GB RAM).
-Live link: https://huggingface.co/spaces/ar052/crop-drought-check
+Code repo: https://github.com/AditRaj-dev/crop-drought-stress (public). It holds the code and the two deployed models, but not the datasets: their licences do not allow redistribution.
+
+One-time deploy:
+1. Go to https://share.streamlit.io and choose **Continue with GitHub**. Sign in as **AditRaj-dev**.
+2. Click **Create app** → **Deploy a public app from GitHub**.
+3. Repository `AditRaj-dev/crop-drought-stress`, branch `main`, main file `app/streamlit_app.py`.
+4. Optional: set the app URL, e.g. `crop-drought-stress`.
+5. Click **Deploy**. The first build takes about 5 minutes; it installs CPU PyTorch from `requirements.txt`.
+
+Updates: push to `main` and the app redeploys by itself.
+
+Notes:
+- The free app sleeps after a few days without visitors. Waking it takes about a minute, so open it before a demo.
+- The first line of `requirements.txt` points pip at the CPU-only PyTorch index. This keeps the install small enough for the free server.
+- `.gitignore` is a whitelist: only the files it names are published. Check `git status` before pushing anything new.
+
+## 7a. Alternative: Hugging Face Spaces (needs Hugging Face PRO)
+
+Hugging Face now runs Docker and Gradio Spaces only for PRO accounts. The files below are kept in case you upgrade.
 
 One-time setup:
 1. Make a free account at https://huggingface.co.
