@@ -2,6 +2,24 @@
 
 How to run the drought-stress demo on a Windows machine, and how to retrain the models.
 
+## 0. Quick start (one command, any computer, including MacBook M1/M2/M3)
+
+Download `setup_and_run.py` from the repo (https://github.com/AditRaj-dev/crop-drought-stress) and run it:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/AditRaj-dev/crop-drought-stress/main/setup_and_run.py
+python3 setup_and_run.py
+```
+
+It checks Python, downloads the project to `~/crop-drought-stress`, installs everything into a private `.venv`, checks the models, starts the app and opens the browser. Running it again updates the code and skips anything already installed.
+
+Options: `--dir <folder>` (install location), `--no-run` (set up only), `--port 8502`.
+
+Mac notes:
+- Needs Python 3.10 or newer. macOS's built-in `python3` may be 3.9; if the script says so, run `brew install python@3.12` (needs https://brew.sh) and then `python3.12 setup_and_run.py`.
+- If macOS asks to install the "command line developer tools" (for `git`), you can cancel: the script then downloads the zip instead.
+- The first install downloads about 1 GB (PyTorch). The app runs on the M-series CPU at about 20–30 ms per photo; no GPU needed.
+
 ## 1. What you need
 
 - Windows 10/11 with Python 3.10 or newer (`python --version`).

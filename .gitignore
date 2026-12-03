@@ -3,6 +3,7 @@
 !/.gitignore
 !/README.md
 !/requirements.txt
+!/setup_and_run.py
 !/agricultural_drought_image_classification_blueprint.md
 !/app/
 !/src/
