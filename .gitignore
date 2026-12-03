@@ -1,0 +1,21 @@
+# Whitelist: only the app, code, docs and the two deployed models are published.
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/agricultural_drought_image_classification_blueprint.md
+!/app/
+!/src/
+!/tests/
+!/docs/
+!/deploy/
+!/kaggle/
+!/reports/
+!/checkpoints/
+!/data/
+/data/*
+!/data/audit_report.md
+/checkpoints/*
+!/checkpoints/stage1_efficientnet_b0.pth
+!/checkpoints/stage2_efficientnet_b0.pth
+__pycache__/

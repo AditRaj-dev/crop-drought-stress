@@ -1,0 +1,117 @@
+{
+  "arch": "resnet50",
+  "stage": "stage2",
+  "classes": [
+    "0_no_stress",
+    "1_drought_stress"
+  ],
+  "best_val_macro_f1": 1.0,
+  "temperature": 0.05000000074505806,
+  "test_macro_f1": 1.0,
+  "test_report": {
+    "0_no_stress": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 24.0
+    },
+    "1_drought_stress": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 16.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 40.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 40.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      24,
+      0
+    ],
+    [
+      0,
+      16
+    ]
+  ],
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.605077536333175,
+      "val_loss": 0.5542362630367279,
+      "val_macro_f1": 0.9085714285714286
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.4837864339351654,
+      "val_loss": 0.4859204739332199,
+      "val_macro_f1": 0.9085714285714286
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.44135005417324247,
+      "val_loss": 0.4250575453042984,
+      "val_macro_f1": 0.8693877551020408
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.34820553802308585,
+      "val_loss": 0.17447995021939278,
+      "val_macro_f1": 0.9564625850340136
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.15066940408377422,
+      "val_loss": 0.1382971853017807,
+      "val_macro_f1": 0.9564625850340136
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.1266226466922533,
+      "val_loss": 0.052381690591573715,
+      "val_macro_f1": 1.0
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.03833934664726257,
+      "val_loss": 0.045326340943574905,
+      "val_macro_f1": 1.0
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.02812803392520263,
+      "val_loss": 0.07251519709825516,
+      "val_macro_f1": 0.9564625850340136
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.011145329280268578,
+      "val_loss": 0.043406762182712555,
+      "val_macro_f1": 0.9564625850340136
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.01579803166290124,
+      "val_loss": 0.03400304168462753,
+      "val_macro_f1": 1.0
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.013228810769284055,
+      "val_loss": 0.025311849545687437,
+      "val_macro_f1": 1.0
+    }
+  ],
+  "quadratic_weighted_kappa": 1.0
+}
