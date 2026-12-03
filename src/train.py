@@ -65,6 +65,13 @@ def main():
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--patience", type=int, default=5)
     ap.add_argument("--seed", type=int, default=42)
+    # Anti-overfitting controls (see reports/fit_report.md).
+    ap.add_argument("--lr-ft", type=float, default=1e-4, help="fine-tuning learning rate")
+    ap.add_argument("--wd", type=float, default=1e-4, help="AdamW weight decay")
+    ap.add_argument("--label-smoothing", type=float, default=0.0)
+    ap.add_argument("--unfreeze-frac", type=float, default=1.0,
+                    help="fraction of backbone parameters (from the top) unfrozen in phase B")
+    ap.add_argument("--topdown", action="store_true", help="add vertical flips and 90-degree turns (top-down images)")
     a = ap.parse_args()
 
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
@@ -72,7 +79,7 @@ def main():
     root = os.path.join(a.data, a.stage)
 
     size = ARCHS[a.arch][2]
-    ds = {s: ImageFolder(os.path.join(root, s), train_tf(size) if s == "train" else eval_tf(size))
+    ds = {s: ImageFolder(os.path.join(root, s), train_tf(size, a.topdown) if s == "train" else eval_tf(size))
           for s in ("train", "val", "test")}
     classes = ds["train"].classes
     assert classes == ds["val"].classes == ds["test"].classes, "class folders differ between splits"
@@ -85,32 +92,37 @@ def main():
     # Class weights against imbalance: inverse frequency in the training split.
     counts = Counter(ds["train"].targets)
     w = torch.tensor([len(ds["train"]) / (len(classes) * counts[i]) for i in range(len(classes))], dtype=torch.float)
-    crit = nn.CrossEntropyLoss(weight=w.to(device))
+    crit = nn.CrossEntropyLoss(weight=w.to(device), label_smoothing=a.label_smoothing)
     scaler = torch.cuda.amp.GradScaler(enabled=device.type == "cuda")
 
     os.makedirs(a.out, exist_ok=True)
     ckpt = os.path.join(a.out, f"{a.stage}_{a.arch}.pth")
-    best_f1, bad, history = -1.0, 0, []
+    best_key, best_f1, bad, history = (-1.0, 0.0), -1.0, 0, []
 
     for epoch in range(a.epochs):
         if epoch == 0:  # Phase A: freeze backbone, train the new head only.
             for p in model.parameters(): p.requires_grad = False
             for p in head.parameters(): p.requires_grad = True
             opt = torch.optim.AdamW(head.parameters(), lr=1e-3, weight_decay=1e-4)
-        if epoch == a.head_epochs:  # Phase B: unfreeze everything, fine-tune with a lower learning rate.
-            for p in model.parameters(): p.requires_grad = True
-            opt = torch.optim.AdamW(model.parameters(), lr=1e-4, weight_decay=1e-4)
+        if epoch == a.head_epochs:  # Phase B: unfreeze the top of the backbone, fine-tune with a lower learning rate.
+            params = list(model.parameters())
+            keep_frozen = int(len(params) * (1 - a.unfreeze_frac))
+            for i, p in enumerate(params): p.requires_grad = i >= keep_frozen
+            for p in head.parameters(): p.requires_grad = True
+            opt = torch.optim.AdamW([p for p in params if p.requires_grad], lr=a.lr_ft, weight_decay=a.wd)
             sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, a.epochs - a.head_epochs))
 
-        tr_loss, *_ = run_epoch(model, dl["train"], device, crit, opt, scaler)
+        tr_loss, tys, tps, _ = run_epoch(model, dl["train"], device, crit, opt, scaler)
         va_loss, ys, ps, _ = run_epoch(model, dl["val"], device, crit)
         if epoch >= a.head_epochs: sched.step()
         f1 = f1_score(ys, ps, average="macro")
-        history.append({"epoch": epoch, "train_loss": tr_loss, "val_loss": va_loss, "val_macro_f1": f1})
+        history.append({"epoch": epoch, "train_loss": tr_loss, "val_loss": va_loss, "val_macro_f1": f1,
+                        "train_macro_f1": f1_score(tys, tps, average="macro")})  # train F1 is on augmented images
         print(f"epoch {epoch:02d} train_loss {tr_loss:.4f} val_loss {va_loss:.4f} val_macroF1 {f1:.4f}")
 
-        if f1 > best_f1:  # Early stopping on validation macro F1.
-            best_f1, bad = f1, 0
+        # Early stopping on validation macro F1; ties (common with a small val set) go to the lower val loss.
+        if (f1, -va_loss) > best_key:
+            best_key, best_f1, bad = (f1, -va_loss), f1, 0
             torch.save({"arch": a.arch, "classes": classes, "size": size, "state_dict": model.state_dict()}, ckpt)
         else:
             bad += 1

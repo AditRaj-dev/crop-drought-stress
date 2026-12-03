@@ -68,12 +68,14 @@ Held-out test sets. Stage 1: 1,570 images (farm images include PlantStress, so t
 
 | Stage | Model | Test macro F1 | Other |
 |---|---|---|---|
-| 1 | EfficientNet-B0 (deployed) | 0.989 | false-accept 0.5%, false-reject 1.6% |
+| 1 | EfficientNet-B0 (deployed) | 0.991 | false-accept 0.4%, false-reject 1.3% |
 | 1 | MobileNetV3-Large | 0.997 | false-accept 0.4%, false-reject 0.2% |
-| 1 | ResNet50 | 0.992 | false-accept 0.3%, false-reject 1.3% |
-| 2 | EfficientNet-B0 (deployed) | 0.921 | drought recall 0.875, precision 0.933 (3 errors of 40) |
+| 1 | ResNet50 | 0.994 | false-accept 0.7%, false-reject 0.6% |
+| 2 | EfficientNet-B0 (deployed) | 1.000 | 0 errors of 40 |
 | 2 | MobileNetV3-Large | 0.974 | drought recall 0.938, precision 1.000 (1 error) |
-| 2 | ResNet50 | 1.000 | 0 errors of 40 |
+| 2 | ResNet50 | 0.974 | drought recall 0.938, precision 1.000 (1 error) |
+
+Version 2 models (label smoothing, partial fine-tuning, stronger weight decay, top-down augmentation). Over/underfitting analysis: [`docs/RESULTS.md`](docs/RESULTS.md) and `reports/fit_report.md`.
 
 Stage 1 scores are high partly because farm and non-farm images come from different source datasets. Stage 2 is one crop (sugar beet) in a controlled setup; expect lower accuracy on field photos.
 
